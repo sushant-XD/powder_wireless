@@ -1,6 +1,6 @@
 # POWDER sni5gect sniffer. Loaded on the sniffer node (ota-nuc2).
-# This is the sni5gect component (YAML), using the band n3 cell from
-# configs/sni5gect/srsgnb_band3.yaml. It is not the MCP "sniffer" type,
+# This is the sni5gect component (YAML), using the Powder n78 20 MHz
+# B210 cell (ARFCN 629334). It is not the MCP "sniffer" type,
 # which is a separate TOML PDCCH sniffer and has no config in this repo.
 #
 # api_auth is unused while this node starts sni5gect locally. It is here

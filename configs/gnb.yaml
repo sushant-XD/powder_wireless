@@ -1,4 +1,5 @@
-# Band n3 srsRAN gNB from configs/srsran/gnb_uhd.yaml.
+# Band n78 srsRAN gNB (20 MHz TDD, 30 kHz SCS). Cell matches Powder
+# srs-outdoor-ota etc/srsran/gnb_rf_b200_tdd_n78_20mhz.yml (ARFCN 629334).
 # AMF 10.53.1.2 and bind 10.53.1.1 are the docker-compose.gnb.yml ran network.
 cu_cp:
   amf:
@@ -21,21 +22,17 @@ ru_sdr:
   rx_gain: 40
 
 cell_cfg:
-  dl_arfcn: 368500
-  band: 3
+  dl_arfcn: 629334
+  band: 78
   channel_bandwidth_MHz: 20
-  common_scs: 15
+  common_scs: 30
   plmn: "00101"
   tac: 7
+  pci: 1
   pdcch:
     dedicated:
       ss2_type: common
       dci_format_0_1_and_1_1: false
-    common:
-      ss0_index: 0
-      coreset0_index: 12
-  prach:
-    prach_config_index: 1
   pdsch:
     mcs_table: qam64
   pusch:

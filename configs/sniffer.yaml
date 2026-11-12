@@ -1,12 +1,14 @@
-# Band n3 sni5gect config from configs/sni5gect/srsgnb_band3.yaml.
+# Band n78 sni5gect cell matching Powder gnb_rf_b200_tdd_n78_20mhz.yml.
+# SSB ARFCN 629280 is GSCN N=305 (3439.2 MHz), inside the 20 MHz channel;
+# confirm against gNB stdout (dl_ssb_arfcn) after the first run.
 cell:
-  band: 3
-  nof_prb: 106
-  scs_common: 15
-  scs_ssb: 15
-  ssb_period_ms: 1
-  dl_arfcn: 368500
-  ssb_arfcn: 368410
+  band: 78
+  nof_prb: 51
+  scs_common: 30
+  scs_ssb: 30
+  ssb_period_ms: 10
+  dl_arfcn: 629334
+  ssb_arfcn: 629280
 
 source:
   source_type: uhd
@@ -24,20 +26,13 @@ rf:
     front_padding: 0
     back_padding: 0
   channels:
-    - rx_frequency: 1842.5e6
-      tx_frequency: 1842.5e6
+    - rx_frequency: 3440.01e6
+      tx_frequency: 3440.01e6
       rx_offset: 0
       tx_offset: 3000
       rx_gain: 40
       tx_gain: 50
       enable: true
-    - rx_frequency: 1747.5e6
-      tx_frequency: 1747.5e6
-      rx_offset: 0
-      tx_offset: 0
-      rx_gain: 40
-      tx_gain: 50
-      enable: false
 
 workers:
   pool_size: 24

@@ -1,7 +1,7 @@
 # POWDER software UE. Loaded on the ue node (ota-nuc1) by boot.sh.
 # boot.sh copies this file into the RAN Tester checkout, so config_file
 # stays relative to that checkout.
-# Band, ARFCN, PRBs, and the USIM match configs/srsran/ue_uhd.conf.
+# Band, PRBs, and the USIM match configs/ue.conf (band n78).
 # The USIM is a soft SIM, so the UE attempts to attach.
 # autorun starts the UE when the controller comes up. The controller
 # process stays up while that component is running.

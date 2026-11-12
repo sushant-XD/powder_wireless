@@ -1,12 +1,12 @@
 """
 Three indoor OTA NUCs with USB B210s (defaults: ota-nuc1 UE, ota-nuc2
 sni5gect sniffer, ota-nuc3 srsRAN gNB + Open5GS). There is no experiment
-LAN; the radios talk over the air on band n3 (20 MHz FDD). Reserve the
-three NUCs and the n3 ranges below before instantiating.
+LAN; the radios talk over the air on band n78 (20 MHz TDD). Reserve the
+three NUCs and the n78 range below before instantiating.
 
 Instructions:
-Reserve ota-nuc1, ota-nuc2, ota-nuc3, and n3 spectrum 1737.5-1757.5 MHz
-and 1832.5-1852.5 MHz before instantiating. The experiment page can show
+Reserve ota-nuc1, ota-nuc2, ota-nuc3, and n78 spectrum 3430-3450 MHz
+before instantiating. The experiment page can show
 Ready while startup scripts are still running. Wait until List View
 Startup is Finished on all three nodes. ota-nuc3 docker-builds Open5GS
 on the first boot and takes longer than the others.
@@ -72,11 +72,12 @@ pc.defineParameter(
 params = pc.bindParameters()
 request = pc.makeRequestRSpec()
 
-# Band n3, 20 MHz, matching configs/srsran/ue_uhd.conf (DL ARFCN 368500,
-# center 1842.5 MHz) and the uplink center in configs/sni5gect/srsgnb_band3.yaml
-# (1747.5 MHz). The UE transmits on the uplink.
-request.requestSpectrum(1737.5, 1757.5, 0)
-request.requestSpectrum(1832.5, 1852.5, 0)
+# Band n78, 20 MHz TDD. Same slice as Powder srs-outdoor-ota /
+# docs.powderwireless.net using.html (3430-3450 MHz) and
+# etc/srsran/gnb_rf_b200_tdd_n78_20mhz.yml (DL ARFCN 629334, 3440.01 MHz).
+# Indoor srs-indoor-ota defaults to 3410-3450 MHz for a 40 MHz X310 cell;
+# this 20 MHz B210 cell sits inside that window. UL and DL share the carrier.
+request.requestSpectrum(3430.0, 3450.0, 0)
 
 EMULAB = "urn:publicid:IDN+emulab.net+authority+cm"
 
