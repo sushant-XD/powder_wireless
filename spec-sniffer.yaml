@@ -1,11 +1,4 @@
-# POWDER sni5gect sniffer. Loaded on the sniffer node (ota-nuc2).
-# This is the sni5gect component (YAML), using the Powder n78 20 MHz
-# B210 cell (ARFCN 629334). It is not the MCP "sniffer" type,
-# which is a separate TOML PDCCH sniffer and has no config in this repo.
-#
-# api_auth is unused while this node starts sni5gect locally. It is here
-# for the commented remote-start block in spec-ue.yaml.
-
+# Loaded by boot.sh sniffer.
 enable_cli: false
 autorun: true
 
@@ -25,6 +18,7 @@ build_spec:
   - component: "cueltschey/sni5gect-compact"
     branch: "main"
     pull: true
+    force_rebuild: true
 
 run_spec:
   - component: "cueltschey/sni5gect-compact"

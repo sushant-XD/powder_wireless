@@ -1,28 +1,18 @@
 #!/bin/bash
-# Install RAN Tester UE on a POWDER node and, unless the role is "install",
-# start the controller.
-#
-# This directory is the POWDER profile repo (cloned to /local/repository).
-# RAN Tester UE is cloned separately to /local/rtue, and the spec and radio
-# configs from this repo are copied into that checkout before compose starts.
-#
-#   install   Docker, UHD, and system_setup.sh only. Nothing is started.
-#   ue        install, then start the software UE on this node's B210
-#   sniffer   install, then start sni5gect on this node's B210
-#   gnb       install, then start Open5GS and the srsRAN gNB (see start-gnb.sh)
-#
-# The profile calls ue, sniffer, or gnb when the autostart parameter is true.
-# For a manual experiment, set autostart false (the profile then calls
-# "install" only) and run one of the roles above over ssh.
+#   install            packages only
+#   ue [cots|rtue]     default cots = Quectel
+#   sniffer            sni5gect on this NUC's B210
+#   gnb                Open5GS + srsRAN on the X310 compute node
 
 set -euo pipefail
 
 ROLE="${1:-install}"
+UE_TYPE="${2:-${UE_TYPE:-cots}}"
 PROFILE=/local/repository
 RTUE=/local/rtue
 RTUE_GIT="${RTUE_GIT:-https://github.com/oran-testing/ran-tester-ue.git}"
+RTUE_BRANCH="${RTUE_BRANCH:-main}"
 
-# install reuired packages
 install_packages() {
   export DEBIAN_FRONTEND=noninteractive
   apt-get update
@@ -34,14 +24,44 @@ install_packages() {
   fi
 }
 
-# install uhd images
+sync_rtue() {
+  if [[ ! -d "$RTUE/.git" ]]; then
+    git clone --branch "$RTUE_BRANCH" "$RTUE_GIT" "$RTUE"
+    return
+  fi
+  git -C "$RTUE" fetch origin "$RTUE_BRANCH"
+  git -C "$RTUE" checkout "$RTUE_BRANCH"
+  git -C "$RTUE" reset --hard "origin/$RTUE_BRANCH"
+}
+
+set_env_var() {
+  local file="$1" key="$2" value="$3"
+  if grep -q "^${key}=" "$file"; then
+    sed -i "s|^${key}=.*|${key}=${value}|" "$file"
+  else
+    echo "${key}=${value}" >> "$file"
+  fi
+}
+
+if [[ "$ROLE" == "ue" ]]; then
+  case "$UE_TYPE" in
+    cots|rtue) ;;
+    *)
+      echo "Unknown UE type: $UE_TYPE (use cots or rtue)" >&2
+      exit 1
+      ;;
+  esac
+fi
+
+if [[ "$ROLE" == "ue" && "$UE_TYPE" == "cots" ]]; then
+  exec "$PROFILE/start-cots-ue.sh"
+fi
+
 if ! command -v docker >/dev/null || ! command -v uhd_images_downloader >/dev/null; then
   install_packages
 fi
 
-if [[ ! -d "$RTUE/.git" ]]; then
-  git clone "$RTUE_GIT" "$RTUE"
-fi
+sync_rtue
 
 if [[ ! -d "$RTUE/.uhd_images" ]]; then
   (cd "$RTUE" && ./scripts/system_setup.sh --no-confirm)
@@ -51,8 +71,12 @@ mkdir -p "$RTUE/powder/configs"
 cp "$PROFILE/spec-ue.yaml" "$PROFILE/spec-sniffer.yaml" "$RTUE/powder/"
 cp "$PROFILE/configs/"* "$RTUE/powder/configs/"
 
+if [[ -f /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor ]]; then
+  echo performance | tee /sys/devices/system/cpu/cpu*/cpufreq/scaling_governor >/dev/null
+fi
+
 if [[ "$ROLE" == "install" ]]; then
-  echo "Install finished. Start a role with: sudo $0 ue|sniffer|gnb"
+  echo "Install finished. Start a role with: sudo $0 ue [cots|rtue]|sniffer|gnb"
   exit 0
 fi
 
@@ -69,15 +93,10 @@ case "$ROLE" in
 esac
 
 cd "$RTUE"
-if grep -q '^DOCKER_CONTROLLER_INIT_CONFIG=' .env; then
-  sed -i "s|^DOCKER_CONTROLLER_INIT_CONFIG=.*|DOCKER_CONTROLLER_INIT_CONFIG=${SPEC}|" .env
-else
-  echo "DOCKER_CONTROLLER_INIT_CONFIG=${SPEC}" >> .env
-fi
+set_env_var .env DOCKER_CONTROLLER_INIT_CONFIG "$SPEC"
+set_env_var .env DOCKER_SYSTEM_DIRECTORY "$RTUE"
 
-# Controller and InfluxDB only. The NUC has four cores; grafana and the MCP
-# server are left stopped so the radio process can have them.
-# To bring up the full stack instead:
-#   sudo docker compose --env-file .env up -d
-docker compose --env-file .env up -d controller
+export COMPOSE_BAKE=false
+docker compose --env-file .env build controller
+docker compose --env-file .env up -d --force-recreate controller
 echo "Controller started with ${SPEC}"

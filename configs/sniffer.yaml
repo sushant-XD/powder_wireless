@@ -1,6 +1,4 @@
-# Band n78 sni5gect cell matching Powder gnb_rf_b200_tdd_n78_20mhz.yml.
-# SSB ARFCN 629280 is GSCN N=305 (3439.2 MHz), inside the 20 MHz channel;
-# confirm against gNB stdout (dl_ssb_arfcn) after the first run.
+# n78 20 MHz. ssb_arfcn must match gNB stdout dl_ssb_arfcn.
 cell:
   band: 78
   nof_prb: 51
@@ -8,11 +6,11 @@ cell:
   scs_ssb: 30
   ssb_period_ms: 10
   dl_arfcn: 629334
-  ssb_arfcn: 629280
+  ssb_arfcn: 628992
 
 source:
   source_type: uhd
-  source_params: type=b200,master_clock_rate=23.04e6,clock=external
+  source_params: type=b200,master_clock_rate=23.04e6,clock=external,num_recv_frames=64,num_send_frames=64
 
 enable_recorder: false
 pcap_folder: logs/

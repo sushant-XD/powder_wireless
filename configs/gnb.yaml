@@ -1,11 +1,9 @@
-# Band n78 srsRAN gNB (20 MHz TDD, 30 kHz SCS). Cell matches Powder
-# srs-outdoor-ota etc/srsran/gnb_rf_b200_tdd_n78_20mhz.yml (ARFCN 629334).
-# AMF 10.53.1.2 and bind 10.53.1.1 are the docker-compose.gnb.yml ran network.
+# n78 20 MHz TDD, ARFCN 629334. Host-net gNB binds 10.53.1.3 (not .1).
 cu_cp:
   amf:
     addr: 10.53.1.2
     port: 38412
-    bind_addr: 10.53.1.1
+    bind_addr: 10.53.1.3
     supported_tracking_areas:
       - tac: 7
         plmn_list:
@@ -14,11 +12,18 @@ cu_cp:
               - sst: 1
   inactivity_timer: 7200
 
+cu_up:
+  ngu:
+    socket:
+      - bind_addr: 10.53.1.3
+
 ru_sdr:
   device_driver: uhd
-  device_args: type=b200,clock=external
+  device_args: type=x300,addr=192.168.40.2,master_clock_rate=184.32e6,send_frame_size=8000,recv_frame_size=8000
   srate: 23.04
-  tx_gain: 70
+  clock: external
+  sync: external
+  tx_gain: 31.5
   rx_gain: 40
 
 cell_cfg:
@@ -40,11 +45,12 @@ cell_cfg:
 
 log:
   filename: /tmp/gnb.log
-  all_level: info
+  all_level: error
   rrc_level: none
 
 pcap:
-  mac_enable: enable
-  mac_filename: /tmp/gnb_mac.pcap
-  ngap_enable: enable
-  ngap_filename: /tmp/gnb_ngap.pcap
+  mac_enable: disable
+  ngap_enable: disable
+
+expert_phy:
+  max_proc_delay: 8

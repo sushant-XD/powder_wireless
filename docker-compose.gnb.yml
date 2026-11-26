@@ -1,6 +1,4 @@
-# Open5GS + srsRAN gNB on the POWDER gNB node (ota-nuc3).
-# 5GC image is built from a sparse clone of srsRAN_Project (see start-gnb.sh).
-# gNB uses the same ghcr.io/cueltschey/srsgnb image as before.
+# Open5GS on docker ran (10.53.1.2). gNB is host-net for the X310 at 192.168.40.2.
 
 services:
   5gc:
@@ -15,6 +13,8 @@ services:
         NUM_JOBS: "2"
     env_file:
       - ${OPEN_5GS_ENV_FILE:-configs/open5gs.env}
+    volumes:
+      - ${PROFILE:-.}/configs/subscriber_db.csv:/open5gs/subscriber_db.csv:ro
     privileged: true
     restart: unless-stopped
     command: 5gc -c open5gs-5gc.yml
@@ -29,27 +29,35 @@ services:
 
   gnb:
     container_name: srsran_gnb
-    image: ghcr.io/cueltschey/srsgnb
+    image: ${SRS_GNB_IMAGE:-powder-srsgnb:x86-64-v3}
+    build:
+      context: ${SRSRAN_CTX:-/local/srsran}
+      dockerfile: docker/Dockerfile
+      target: runtime
+      args:
+        OS_VERSION: "24.04"
+        MARCH: ${SRS_GNB_MARCH:-x86-64-v3}
+        NUM_JOBS: "2"
     privileged: true
     cap_add:
       - SYS_NICE
     restart: unless-stopped
+    network_mode: host
     volumes:
-      - /dev/bus/usb:/dev/bus/usb
       - ${RTUE:-/local/rtue}/.uhd_images:/usr/local/share/uhd/images:ro
       - ${PROFILE:-.}/configs/gnb.yaml:/gnb.yaml:ro
     environment:
       UHD_IMAGES_DIR: /usr/local/share/uhd/images
+    stdin_open: true
+    tty: true  # srsRAN exits if stdin is not a TTY
     command: gnb -c /gnb.yaml
     depends_on:
       5gc:
         condition: service_healthy
-    networks:
-      ran:
-        ipv4_address: 10.53.1.1
 
 networks:
   ran:
     ipam:
       config:
         - subnet: 10.53.1.0/24
+          gateway: 10.53.1.254
